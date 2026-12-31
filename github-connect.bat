@@ -18,7 +18,7 @@ start "" "https://github.com/settings/ssh/new"
 
 echo.
 echo     在页面 Title 随便填，Key 框按 Ctrl+V，点 Add SSH key。
-echo     完成后回到本窗口按任意键自动验证并推送。
+echo     完成后回到本窗口按任意键自动验证连接。
 echo.
 pause >nul
 
