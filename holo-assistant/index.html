@@ -184,7 +184,7 @@ main{flex:1;display:grid;grid-template-columns:250px 1fr 300px;gap:16px;min-heig
     <h3>模型设置（可选）</h3>
     <div style="font-size:11px;color:var(--muted);line-height:1.7">留空即纯本地规则模式，零联网。可填本机 Ollama 等 OpenAI 兼容接口，例如 <code>http://127.0.0.1:11434/v1</code>。</div>
     <label>API Base URL</label><input id="cfgBase" placeholder="http://127.0.0.1:11434/v1">
-    <label>模型名</label><input id="cfgModel" placeholder="qwen2.5:7b">
+    <label>模型名</label><input id="cfgModel" placeholder="qwen3-14b-32k:latest">
     <label>API Key（本地可留空）</label><input id="cfgKey" placeholder="可选">
     <div class="foot"><button class="btn" id="cfgClose">取消</button><button class="btn" id="cfgSave">保存</button></div>
   </div>
@@ -197,7 +197,7 @@ const ACT_LABEL = {idle:"待机",serious:"严肃",smile:"微笑",surprise:"惊�
 const STATE = {
   emotion:[68,14,6,8,2,2], action:"idle", voice:false, camera:false,
   messages:[], memory:JSON.parse(localStorage.getItem("holo_memory")||"[]"),
-  llm:JSON.parse(localStorage.getItem("holo_llm")||"{}")
+  llm:Object.assign({base:"http://127.0.0.1:11434/v1",model:"qwen3-14b-32k:latest",key:""},JSON.parse(localStorage.getItem("holo_llm")||"{}"))
 };
 const PERSONA = "你是 HOLO，一位冷静、专业、带一点幽默的全息助理。回答简洁，不写情绪词，不假装真人。你由 AI 生成，需让用户清楚这一点。";
 
@@ -279,7 +279,7 @@ async function askLLM(text){
     const r=await fetch(c.base.replace(/\/$/,"")+"/chat/completions",{
       method:"POST", headers:{"Content-Type":"application/json",...(c.key?{Authorization:"Bearer "+c.key}:{})},
       body:JSON.stringify({model:c.model,messages:[{role:"system",content:PERSONA},{role:"user",content:text}],temperature:.7}),
-      signal:AbortSignal.timeout(20000)
+      signal:AbortSignal.timeout(45000)
     });
     const j=await r.json(); return j.choices?.[0]?.message?.content || localReply(text);
   }catch(err){ return "本地模型未响应（"+err.message+"），已降级为规则回复。"; }
